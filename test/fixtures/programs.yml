@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  category: MyString
+  age_rating: MyString
+  duration_minutes: 1
+  price: 1
+  location: MyString
+  description: MyText
+
+two:
+  name: MyString
+  category: MyString
+  age_rating: MyString
+  duration_minutes: 1
+  price: 1
+  location: MyString
+  description: MyText

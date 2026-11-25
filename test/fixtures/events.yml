@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  program: one
+  date: 2026-11-25
+  start_time: 2026-11-25 17:03:50
+  duration_minutes: 1
+  location: MyString
+  price: 1
+  cancelled: false
+
+two:
+  program: two
+  date: 2026-11-25
+  start_time: 2026-11-25 17:03:50
+  duration_minutes: 1
+  location: MyString
+  price: 1
+  cancelled: false

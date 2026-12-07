@@ -6,6 +6,7 @@
     <% if event.errors.any? %>
       <div class="errnote"><%= icon("alert") %><span><%= event.errors.full_messages.to_sentence %></span></div>
     <% end %>
+
     <div class="field">
       <%= f.label :program_id, "Программа", class: "label" %>
       <%= f.select :program_id,
@@ -17,20 +18,22 @@
             data: { program_defaults_target: "select", action: "program-defaults#apply" } %>
       <div class="prog-preview" data-program-defaults-target="preview"></div>
     </div>
+
     <div class="frow">
       <div class="field"><%= f.label :date, "Дата", class: "label" %><%= f.date_field :date, class: "input", required: true %></div>
-      <div class="field"><%= f.label :start_time, "Начало", class: "label" %><%= f.time_field :start_time, class: "input", required: true, value: f.object.start_time&.strftime("%H:%M"), step: 900 %></div>
+      <div class="field"><%= f.label :start_time, "Начало", class: "label" %><%= f.time_field :start_time, class: "input", required: true, value: f.object.start_time&.strftime("%H:%M"), step: 300 %></div>
     </div>
+
     <div class="frow">
       <div class="field" data-controller="stepper">
         <span class="label">Длительность</span>
         <div class="step">
-          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="-15" aria-label="Уменьшить"><%= icon("minus") %></button>
+          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="-5" aria-label="Уменьшить на 5 минут"><%= icon("minus") %></button>
           <div class="step-val">
-            <%= f.number_field :duration_minutes, min: 15, max: 480, step: 15,
+            <%= f.number_field :duration_minutes, min: 15, max: 480, step: 5, inputmode: "numeric",
                   data: { stepper_target: "input", program_defaults_target: "duration" } %><span class="text-xs font-bold text-mute">мин</span>
           </div>
-          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="15" aria-label="Увеличить"><%= icon("plus") %></button>
+          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="5" aria-label="Увеличить на 5 минут"><%= icon("plus") %></button>
         </div>
       </div>
       <div class="field">
@@ -38,11 +41,13 @@
         <%= f.select :location, Program::LOCATIONS, {}, class: "input", data: { program_defaults_target: "location" } %>
       </div>
     </div>
+
     <div class="field" data-controller="free-toggle">
       <span class="label">Стоимость</span>
       <div class="flex items-center gap-3.5 flex-wrap">
         <div class="money">
-          <%= f.number_field :price, min: 0, step: 50, class: "input pr-8", aria: { label: "Стоимость в рублях" },
+          <%= f.number_field :price, min: 0, step: 1, inputmode: "numeric", class: "input pr-8",
+                aria: { label: "Стоимость в рублях" },
                 disabled: f.object.price.to_i.zero?,
                 data: { free_toggle_target: "price", program_defaults_target: "price" } %><span>₽</span>
         </div>
@@ -52,13 +57,16 @@
         </label>
       </div>
     </div>
+
     <div class="field">
       <label class="swrow"><%= f.check_box :cancelled, class: "switch switch-rose" %><span>Мероприятие отменено</span></label>
     </div>
+
     <% if event.persisted? && (overlap = Event.overlapping(event).includes(:program).first) %>
       <div class="note-amber"><%= icon("alert") %><span>Пересечение по площадке: «<%= overlap.program.name %>» в <%= overlap.starts_hm %>–<%= overlap.ends_hm %>. Сохранить всё равно можно.</span></div>
     <% end %>
   </div>
+
   <div class="mfoot">
     <button type="button" class="btn-ghost" data-action="modal#close">Отмена</button>
     <%= f.button class: "btn-primary" do %><%= icon("check") %><%= event.persisted? ? "Сохранить" : "Добавить" %><% end %>

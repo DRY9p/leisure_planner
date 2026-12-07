@@ -37,15 +37,6 @@ class EventsController < ApplicationController
     end
   end
 
-  def destroy
-    name = @event.program.name
-    @event.destroy
-    respond_to do |format|
-      format.turbo_stream { render_saved(create_notice("Мероприятие \"#{name}\" удалено"), root_path(date: @event.date)) }
-      format.html { redirect_to root_path(date: @event.date), notice: "Мероприятие удалено" }
-    end
-  end
-
   private
     def set_event = @event = Event.find(params[:id])
 

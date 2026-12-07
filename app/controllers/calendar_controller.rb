@@ -5,7 +5,7 @@ class CalendarController < ApplicationController
     @today = Date.current
     @selected = params[:date] == "none" ? nil : (parse_date(params[:date]) || @today)
     @month = parse_month(params[:month]) || (@selected || @today).beginning_of_month
-    @category = Program::CATIGORIES.key?(params[:cat]) ? params[:cat] : "all"
+    @category = Program::CATEGORIES.key?(params[:cat]) ? params[:cat] : "all"
     @q = params[:q].to_s.strip.presence
 
     @grid_start = @month.beginning_of_week(:monday)

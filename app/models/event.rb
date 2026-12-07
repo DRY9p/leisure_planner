@@ -22,13 +22,15 @@ class Event < ApplicationRecord
   }
 
   def self.overlapping(event)
-    return none if event.cancelled? || event.date.blank? || event.start_time.blank?
+    return [] if event.cancelled? || event.date.blank? || event.start_time.blank?
+
     s = event.start_minutes
     e = s + event.duration_minutes.to_i
+
     where(date: event.date, location: event.location, cancelled: false)
       .where.not(id: event.id)
-      .where("extract(hour from start_time) * 60 + extract(minute from start_time) < :e
-              AND :s < extract(hour from start_time) * 60 + extract(minute from start_time) + duration_minutes", s: s, e: e)
+      .includes(:program)
+      .select { |other| other.start_minutes < e && s < other.start_minutes + other.duration_minutes }
   end
 
   def start_minutes = start_time.hour * 60 + start_time.min

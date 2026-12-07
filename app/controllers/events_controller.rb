@@ -58,7 +58,7 @@ class EventsController < ApplicationController
     end
 
     def create_notice(base = "Мероприятие добавлено в расписание")
-      overlap = Event.overlapping(@event).includes(:program).first
+      overlap = Event.overlapping(@event).first
       overlap ? "#{base}. Внимание: пересечение по площадке с «#{overlap.program.name}» в #{overlap.starts_hm}" : base
     end
 end

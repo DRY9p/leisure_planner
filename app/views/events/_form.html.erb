@@ -62,7 +62,7 @@
       <label class="swrow"><%= f.check_box :cancelled, class: "switch switch-rose" %><span>Мероприятие отменено</span></label>
     </div>
 
-    <% if event.persisted? && (overlap = Event.overlapping(event).includes(:program).first) %>
+    <% if event.persisted? && (overlap = Event.overlapping(event).first) %>
       <div class="note-amber"><%= icon("alert") %><span>Пересечение по площадке: «<%= overlap.program.name %>» в <%= overlap.starts_hm %>–<%= overlap.ends_hm %>. Сохранить всё равно можно.</span></div>
     <% end %>
   </div>

@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="modal" data-controller="modal" data-action="click->modal#backdrop close->modal#cleanup" aria-labelledby="ev-modal-title">
+    <div class="mhead">
+      <span class="mbadge"><%= icon("cal") %></span>
+      <div class="flex-1 min-w-0">
+        <h2 class="mtitle" id="ev-modal-title"><%= @event.persisted? ? "Редактировать мероприятие" : "Новое мероприятие" %></h2>
+        <p class="msub">Показ появится в расписании сразу после сохранения</p>
+      </div>
+      <button type="button" class="icon-btn border-transparent bg-transparent" data-action="modal#close" aria-label="Закрыть"><%= icon("x") %></button>
+    </div>
+    <%= render "events/form", event: @event %>
+  </dialog>
+<% end %>

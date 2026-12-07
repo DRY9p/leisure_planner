@@ -1,0 +1,79 @@
+<%= turbo_frame_tag "schedule" do %>
+  <% filters = @category != "all" || @q.present? %>
+  <% base = { cat: @category.presence, q: @q }.compact_blank %>
+
+  <section class="flex items-end gap-3.5 flex-wrap mb-4">
+    <div class="flex-1 min-w-[180px]">
+      <div class="flex items-baseline gap-2.5 flex-wrap">
+        <h1 class="font-display font-extrabold text-[clamp(24px,4.6vw,36px)] text-mint-900 leading-tight"><%= month_nom(@month) %></h1>
+        <span class="font-display font-bold text-[clamp(15px,2.4vw,19px)] bg-clip-text text-transparent" style="background-image:linear-gradient(120deg,#16a34a,#14b8a6)"><%= @month.year %></span>
+      </div>
+      <p class="text-[13px] text-mute font-semibold mt-1.5">
+        <% if filters %>
+          Найдено <%= @month_shown %> из <%= @month_total %> ·
+          <%= link_to "сбросить", root_path(date: @selected, month: @month.strftime("%Y-%m")), class: "link" %>
+        <% elsif @month_total.positive? %>
+          <%= @month_total %> <%= ru_plural(@month_total, %w[мероприятие мероприятия мероприятий]) %> в <%= month_loc(@month) %>
+        <% else %>В этом месяце мероприятий пока нет<% end %>
+      </p>
+    </div>
+    <div class="flex items-center gap-2 ml-auto">
+      <%= link_to root_path(base.merge(date: @today)), class: "btn-ghost btn-sm rounded-full" do %><%= icon("cal") %>Сегодня<% end %>
+      <%= link_to root_path(base.merge(month: @month.prev_month.strftime("%Y-%m"))), class: "icon-btn", aria: { label: "Предыдущий месяц" } do %><%= icon("left") %><% end %>
+      <%= link_to root_path(base.merge(month: @month.next_month.strftime("%Y-%m"))), class: "icon-btn", aria: { label: "Следующий месяц" } do %><%= icon("right") %><% end %>
+    </div>
+  </section>
+
+  <section class="flex items-center gap-2.5 mb-3.5 max-sm:flex-col max-sm:items-stretch">
+    <div class="flex gap-2 flex-1 min-w-0 overflow-x-auto py-1" role="group" aria-label="Категории программ">
+      <%= link_to root_path(date: @selected, month: @month.strftime("%Y-%m"), q: @q),
+            class: "chip chip-all #{'chip-active' if @category == 'all'}", aria: { pressed: @category == "all" } do %><i></i>Все<% end %>
+      <% Program::CATEGORIES.each do |key, meta| %>
+        <%= link_to root_path(base.merge(date: @selected, month: @month.strftime("%Y-%m"), cat: key)),
+              class: "chip #{'chip-active' if @category == key}", style: cat_style(meta), aria: { pressed: @category == key } do %><i></i><%= meta[:label] %><% end %>
+      <% end %>
+    </div>
+    <%= form_with url: root_path, method: :get, class: "relative w-[250px] max-sm:w-full shrink-0",
+          data: { controller: "search", turbo_frame: "schedule" } do |f| %>
+      <%= hidden_field_tag :month, @month.strftime("%Y-%m") %>
+      <%= hidden_field_tag :date, @selected || "none" %>
+      <%= hidden_field_tag :cat, @category %>
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-mute pointer-events-none"><%= icon("search") %></span>
+      <%= f.search_field :q, value: @q, placeholder: "Найти программу или место…", autocomplete: "off",
+            class: "input h-9 pl-9 text-[13px]", aria: { label: "Поиск по расписанию" },
+            data: { search_target: "input", action: "input->search#submit" } %>
+    <% end %>
+  </section>
+
+  <section class="cal-card" aria-label="Календарь">
+    <div class="grid7 mb-2" aria-hidden="true">
+      <% %w[Пн Вт Ср Чт Пт Сб Вс].each_with_index do |wd, i| %>
+        <span class="text-[11px] max-sm:text-[9.5px] font-extrabold uppercase tracking-widest px-2.5 py-1 <%= i > 4 ? 'text-teal-700' : 'text-mute' %>"><%= wd %></span>
+      <% end %>
+    </div>
+    <div class="grid7" role="grid" data-controller="calendar" data-action="keydown->calendar#navigate"
+         aria-label="Календарь: <%= month_nom(@month) %> <%= @month.year %>">
+      <% 42.times do |i| %>
+        <% d = @grid_start + i %>
+        <% evs = @by_date[d] || [] %>
+        <% n = evs.size %>
+        <% cats = evs.map { |e| e.program.category }.uniq.sort_by { |c| Program::CATEGORIES.keys.index(c) }.first(4) %>
+        <% label = "#{d.day} #{month_gen(d)}, #{weekday(d)}#{', сегодня' if d == @today} — #{n} #{ru_plural(n, %w[мероприятие мероприятия мероприятий])}" %>
+        <%= link_to root_path(base.merge(date: d)),
+              class: class_names("cell", "cell-out": d.month != @month.month, "cell-wknd": d.cwday > 5,
+                                 "cell-today": d == @today, "cell-sel": d == @selected, "cell-past": d < @today && d != @today),
+              role: "gridcell", data: { date: d.iso8601 },
+              aria: { selected: d == @selected, label: label },
+              title: evs.first(3).map { |e| "#{e.starts_hm} · #{e.program.name}" }.join("\n") do %>
+          <span class="cell-num"><%= d.day %></span>
+          <% if n.positive? %><span class="cell-cnt"><%= n %></span><% end %>
+          <span class="cell-dots"><% cats.each do |c| %><i style="--c:<%= Program::CATEGORIES[c][:color] %>"></i><% end %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <% if @selected %>
+    <%= render "calendar/day", events: @day_events, hidden: @day_hidden, date: @selected, base: base %>
+  <% end %>
+<% end %>

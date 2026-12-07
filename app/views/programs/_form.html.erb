@@ -1,0 +1,36 @@
+<%= form_with model: program do |f| %>
+  <div class="mbody">
+    <% if program.errors.any? %>
+      <div class="errnote"><%= icon("alert") %><span><%= program.errors.full_messages.to_sentence %></span></div>
+    <% end %>
+    <div class="field"><%= f.label :name, "Название", class: "label" %><%= f.text_field :name, maxlength: 80, required: true, autofocus: true, class: "input", placeholder: "Например: Световое шоу «Неон»" %></div>
+    <div class="frow">
+      <div class="field"><%= f.label :category, "Категория", class: "label" %><%= f.select :category, Program::CATEGORIES.map { |k, m| [m[:label], k] }, {}, class: "input" %></div>
+      <div class="field"><%= f.label :age_rating, "Возраст", class: "label" %><%= f.select :age_rating, Program::AGE_RATINGS, {}, class: "input" %></div>
+    </div>
+    <div class="frow">
+      <div class="field" data-controller="stepper">
+        <span class="label">Длительность по умолчанию</span>
+        <div class="step">
+          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="-15" aria-label="Уменьшить"><%= icon("minus") %></button>
+          <div class="step-val"><%= f.number_field :duration_minutes, min: 15, max: 480, step: 15, data: { stepper_target: "input" } %><span class="text-xs font-bold text-mute">мин</span></div>
+          <button type="button" class="icon-btn" data-action="stepper#step" data-stepper-delta-param="15" aria-label="Увеличить"><%= icon("plus") %></button>
+        </div>
+      </div>
+      <div class="field" data-controller="free-toggle">
+        <span class="label">Базовая цена</span>
+        <div class="money"><%= f.number_field :price, min: 0, step: 50, class: "input pr-8", disabled: f.object.price.to_i.zero?, data: { free_toggle_target: "price" } %><span>₽</span></div>
+        <label class="swrow mt-2"><%= check_box_tag "program[free]", "1", f.object.price.to_i.zero?, class: "switch", data: { free_toggle_target: "checkbox", action: "free-toggle#toggle" } %><span>Бесплатно</span></label>
+      </div>
+    </div>
+    <div class="field"><%= f.label :location, "Площадка по умолчанию", class: "label" %><%= f.select :location, Program::LOCATIONS, {}, class: "input" %></div>
+    <div class="field"><%= f.label :description, "Описание", class: "label" %><%= f.text_area :description, rows: 3, maxlength: 300, class: "input", placeholder: "Коротко о том, что ждёт гостей…" %></div>
+    <% if program.persisted? && (u = program.events.count) > 0 %>
+      <div class="note-mint"><%= icon("alert") %><span>В расписании: <%= u %> <%= ru_plural(u, %w[мероприятие мероприятия мероприятий]) %> — изменения применятся ко всем.</span></div>
+    <% end %>
+  </div>
+  <div class="mfoot">
+    <button type="button" class="btn-ghost" data-action="modal#close">Отмена</button>
+    <%= f.button class: "btn-primary" do %><%= icon("check") %>Сохранить<% end %>
+  </div>
+<% end %>

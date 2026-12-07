@@ -29,11 +29,21 @@ class EventsController < ApplicationController
   def update
     if @event.update(event_params)
       respond_to do |format|
-        format.turbo_stream { render_saved(create_notice("Изменения сохранены"), root_path(date: @event.date)) }
-        format.html { redirect_to root_path(date: @event.date), notice: create_notice("Изменения сохранены") }
+        format.turbo_stream { render_saved("Изменения сохранены", root_path(date: @event.date)) }
+        format.html { redirect_to root_path(date: @event.date), notice: "Изменения сохранены" }
       end
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    name = @event.program.name
+
+    @event.destroy   # dependent: :destroy удалит мероприятия (как в оригинале)
+    respond_to do |format|
+      format.turbo_stream { render_saved("Мероприятие #{name} удалено", root_path(date: @event.date)) }
+      format.html { redirect_to root_path(date: @event.date), notice: "Мероприятие #{name} удалено" }
     end
   end
 

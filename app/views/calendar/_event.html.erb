@@ -1,4 +1,4 @@
-<%# app/views/calendar/_event.html.erb %>
+<% meta = event.program.meta %>
 <article class="ev <%= 'ev-cancelled' if event.cancelled? %>" style="<%= cat_style(meta) %>" id="<%= dom_id(event) %>">
   <div class="flex items-stretch">
     <details class="flex-1 min-w-0">
@@ -6,7 +6,7 @@
         <span class="ev-time"><b><%= event.starts_hm %></b><i><%= event.ends_hm %></i></span>
         <span class="ev-rail"></span>
         <span class="min-w-0">
-          <span class="ev-title"><%= highlight(event.program.name, q) %></span>
+          <span class="ev-title"><%= highlight(event.program.name, local_assigns[:q] || @q) %></span>
           <span class="ev-meta">
             <span class="cchip"><%= meta[:label] %></span>
             <span class="mitem"><%= icon("pin") %><%= event.location %></span>
@@ -19,18 +19,27 @@
         <span class="chev"><%= icon("down") %></span>
       </summary>
       <div class="ev-body">
-        <% if event.cancelled? %><div class="note-rose"><%= icon("alert") %><span>Показ отменён администратором. Следите за обновлениями расписания.</span></div><% end %>
+        <% if event.cancelled? %>
+          <div class="note-rose"><%= icon("alert") %><span>Показ отменён администратором. Следите за обновлениями расписания.</span></div>
+        <% end %>
         <p class="ev-desc"><%= event.program.description.presence || "Описание появится позже." %></p>
         <% unless event.cancelled? %>
-          <%= link_to export_event_path(event), class: "btn-ghost btn-tiny mt-2.5", data: { turbo_frame: "_top" } do %><%= icon("download") %>В календарь (.ics)<% end %>
+          <%= link_to export_event_path(event), class: "btn-ghost btn-tiny mt-2.5", data: { turbo_frame: "_top" } do %>
+            <%= icon("download") %>В календарь (.ics)
+          <% end %>
         <% end %>
       </div>
     </details>
+    
     <% if admin? %>
       <div class="flex items-center gap-1.5 pr-3">
-        <%= link_to edit_event_path(event), class: "icon-btn icon-btn-sm", title: "Редактировать", data: { turbo_frame: "modal" } do %><%= icon("pen") %><% end %>
+        <%= link_to edit_event_path(event), class: "icon-btn icon-btn-sm", title: "Редактировать", data: { turbo_frame: "modal" } do %>
+          <%= icon("pen") %>
+        <% end %>
         <%= button_to event_path(event), method: :delete, class: "icon-btn icon-btn-sm icon-btn-danger", title: "Удалить",
-              form: { data: { turbo_confirm: "Удалить мероприятие «#{event.program.name}» из расписания?" } } do %><%= icon("trash") %><% end %>
+              form: { data: { turbo_confirm: "Удалить мероприятие «#{event.program.name}» из расписания?" } } do %>
+          <%= icon("trash") %>
+        <% end %>
       </div>
     <% end %>
   </div>

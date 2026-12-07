@@ -18,7 +18,7 @@ module ApplicationHelper
   end
 
   def fmt_price(price)
-    price.to_i.zero? ? "Бесплатно" : "#{number_to_delimited(price, delimiter: ' ')} ₽"
+    price.to_i.zero? ? "Бесплатно" : "#{number_with_delimiter(price, delimiter: ' ')} ₽"
   end
 
   def month_nom(date) = MONTHS[date.month - 1]

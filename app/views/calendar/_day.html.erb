@@ -1,0 +1,45 @@
+<section class="day-card" aria-label="Расписание выбранного дня">
+  <% cancelled = events.count(&:cancelled?) %>
+  <div class="flex items-start gap-3 flex-wrap">
+    <div class="min-w-0">
+      <h2 class="font-display font-bold text-[clamp(18px,3.4vw,23px)] text-mint-900"><%= date.day %> <%= month_gen(date) %></h2>
+      <div class="flex items-center gap-2 mt-2 flex-wrap">
+        <span class="wd-chip"><%= weekday(date) %></span>
+        <% if date == Date.current %><span class="today-chip">Сегодня</span><% end %>
+      </div>
+      <p class="text-[13px] text-mute font-semibold mt-2">
+        <% if events.any? %>
+          <%= events.size %> <%= ru_plural(events.size, %w[программа программы программ]) %>
+          <% if cancelled.positive? %> · <span class="text-rose-700 font-bold"><%= cancelled %> <%= ru_plural(cancelled, %w[отменена отменены отменено]) %></span><% end %>
+          <% if hidden.positive? %> · скрыто фильтрами: <%= hidden %> <%= link_to "показать все", root_path(date: date), class: "link" %><% end %>
+        <% else %>Программ не найдено<% end %>
+      </p>
+    </div>
+    <div class="ml-auto flex gap-2 items-center">
+      <% if events.any? { |e| !e.cancelled? } %>
+        <%= link_to export_day_path(date: date, cat: base[:cat], q: base[:q]), class: "icon-btn", title: "Скачать день (.ics)", data: { turbo_frame: "_top" } do %><%= icon("download") %><% end %>
+      <% end %>
+      <% if admin? %>
+        <%= link_to new_event_path(date: date), class: "btn-primary btn-sm", data: { turbo_frame: "modal" } do %><%= icon("plus") %><span class="max-sm:hidden">Добавить</span><% end %>
+      <% end %>
+      <%= link_to root_path(base.merge(month: date.strftime("%Y-%m"), date: "none")), class: "icon-btn border-transparent bg-transparent", aria: { label: "Свернуть расписание дня" } do %><%= icon("x") %><% end %>
+    </div>
+  </div>
+
+  <% if events.empty? %>
+    <div class="empty">
+      <h3 class="text-base font-extrabold text-mint-900"><%= hidden.positive? ? "Ничего не найдено" : "В этот день тихо" %></h3>
+      <p class="text-[13px] text-mute max-w-[360px] mx-auto mt-1.5 leading-relaxed">
+        <%= hidden.positive? ? "Под выбранные фильтры в этот день нет программ. Скрыто: #{hidden}." : "Программ пока нет — выберите другую дату." %>
+      </p>
+      <div class="flex justify-center gap-2 flex-wrap mt-3.5">
+        <% if hidden.positive? %><%= link_to root_path(date: date), class: "btn-ghost btn-sm" do %><%= icon("reset") %>Сбросить фильтры<% end %><% end %>
+        <% if @nearest %><%= link_to root_path(base.merge(date: @nearest)), class: "btn-ghost btn-tiny" do %>Ближайшее: <%= @nearest.day %> <%= month_gen(@nearest) %><%= icon("right") %><% end %><% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="grid gap-2.5 mt-4">
+      <%= render partial: "calendar/event", collection: events, as: :event, locals: { q: @q } %>
+    </div>
+  <% end %>
+</section>

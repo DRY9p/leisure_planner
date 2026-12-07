@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="modal" data-controller="modal" data-action="click->modal#backdrop close->modal#cleanup" aria-labelledby="pr-modal-title">
+    <div class="mhead">
+      <span class="mbadge"><%= icon("list") %></span>
+      <div class="flex-1 min-w-0">
+        <h2 class="mtitle" id="pr-modal-title"><%= @program.persisted? ? "Редактировать программу" : "Новая программа" %></h2>
+        <p class="msub">Название применяется ко всем мероприятиям программы</p>
+      </div>
+      <button type="button" class="icon-btn border-transparent bg-transparent" data-action="modal#close" aria-label="Закрыть"><%= icon("x") %></button>
+    </div>
+    <%= render "programs/form", program: @program %>
+  </dialog>
+<% end %>

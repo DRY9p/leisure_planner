@@ -1,0 +1,6 @@
+<div class="toast" role="status" data-controller="toast" data-toast-ttl-value="<%= kind == 'danger' ? 7000 : 5500 %>"
+     data-action="mouseenter->toast#pause mouseleave->toast#resume">
+  <div class="tmsg"><%= message %></div>
+  <button type="button" class="tx" data-action="toast#dismiss" aria-label="Закрыть уведомление"><%= icon("x") %></button>
+  <i class="tbar" data-toast-target="bar"></i>
+</div>

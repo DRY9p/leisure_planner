@@ -1,31 +1,16 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <% if alert = flash[:alert] %>
-    <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block" id="alert"><%= alert %></p>
-  <% end %>
-
-  <% if notice = flash[:notice] %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <h1 class="font-bold text-4xl">Sign in</h1>
-
-  <%= form_with url: session_url, class: "contents" do |form| %>
-    <div class="my-5">
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address], class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+<div class="max-w-[400px] mx-auto mt-8">
+  <div class="card">
+    <div class="flex gap-3 items-start mb-4">
+      <span class="mbadge"><%= icon("lock") %></span>
+      <div><h1 class="mtitle">Вход администратора</h1><p class="msub">Редактирование расписания и программ центра</p></div>
     </div>
-
-    <div class="my-5">
-      <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
-    </div>
-
-    <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-      <div class="inline">
-        <%= form.submit "Sign in", class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
-      </div>
-
-      <div class="mt-4 text-sm text-gray-500 sm:mt-0">
-        <%= link_to "Forgot password?", new_password_path, class: "text-gray-700 underline hover:no-underline" %>
-      </div>
-    </div>
-  <% end %>
+    <%= form_with url: session_path do |f| %>
+      <div class="field"><%= f.label :email_address, "Email", class: "label" %>
+        <%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "input", value: params[:email_address] %></div>
+      <div class="field"><%= f.label :password, "Пароль", class: "label" %>
+        <%= f.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input" %></div>
+      <%= f.button class: "btn-primary w-full" do %><%= icon("lock") %>Войти<% end %>
+    <% end %>
+    <p class="text-xs text-mute font-semibold mt-3 text-center"><%= link_to "Забыли пароль?", new_password_path, class: "link" %></p>
+  </div>
 </div>

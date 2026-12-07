@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="turbo-refresh-method" content="morph">
   <meta name="turbo-refresh-scroll" content="preserve">
-  <title>ЦДиС · Расписание развлекательных программ</title>
+  <title>Title</title>
   <%= csrf_meta_tags %><%= csp_meta_tag %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,11 @@
   <%= render "shared/icons" %>
 
   <header class="topbar">
-    <%= link_to root_path, class: "flex items-center gap-2.5 min-w-0", aria: { label: "ЦДиС — к сегодняшнему дню" } do %>
+    <%= link_to root_path, class: "flex items-center gap-2.5 min-w-0", aria: { label: "topbar_root_label" } do %>
       <span class="brand-logo"><%= icon("spark") %></span>
       <span class="min-w-0">
-        <span class="block font-display font-extrabold text-base text-mint-900 leading-tight">ЦДиС</span>
-        <span class="block text-[9.5px] font-bold uppercase tracking-[.18em] text-teal-700 max-[400px]:hidden">центр досуга и спорта</span>
+        <span class="block font-display font-extrabold text-base text-mint-900 leading-tight">Name</span>
+        <span class="block text-[9.5px] font-bold uppercase tracking-[.18em] text-teal-700 max-[400px]:hidden">Description</span>
       </span>
     <% end %>
     <div class="ml-auto flex items-center gap-2">
@@ -47,7 +47,7 @@
   </main>
 
   <footer class="relative z-[1] max-w-[1060px] mx-auto px-5 pb-10 mt-2 flex justify-between flex-wrap gap-2 text-xs text-mute font-semibold">
-    <span>ЦДиС · расписание развлекательных программ</span>
+    <span>Name · расписание развлекательных программ</span>
     <span>Данные хранятся на сервере · <%= Date.current.year %></span>
   </footer>
 

@@ -1,0 +1,29 @@
+<div class="flex items-center gap-3 flex-wrap mb-4">
+  <h1 class="font-display font-extrabold text-2xl text-mint-900">Программы <span class="count-chip align-middle"><%= @programs.size %></span></h1>
+  <%= link_to new_program_path, class: "btn-primary btn-sm ml-auto", data: { turbo_frame: "modal" } do %><%= icon("plus") %>Новая<% end %>
+</div>
+<div class="card">
+  <% if @programs.empty? %>
+    <div class="empty"><h3 class="text-base font-extrabold text-mint-900">Программ пока нет</h3>
+      <p class="text-[13px] text-mute mt-1.5">Создайте первую программу — она станет доступна при добавлении мероприятий.</p></div>
+  <% end %>
+  <% Program::CATEGORIES.each do |key, meta| %>
+    <% list = @programs.select { |p| p.category == key }.sort_by(&:name) %>
+    <% next if list.empty? %>
+    <div class="pgroup" style="<%= cat_style(meta) %>"><i></i><%= meta[:label] %></div>
+    <% list.each do |p| %>
+      <div class="prow" style="<%= cat_style(meta) %>" id="<%= dom_id(p) %>">
+        <span class="pdot"></span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-[13.5px] font-extrabold truncate"><%= p.name %></span>
+          <span class="block text-[11px] text-mute font-semibold mt-0.5 truncate"><%= p.age_rating %> · <%= p.duration_minutes %> мин · <%= fmt_price(p.price) %> · <%= p.location %></span>
+        </span>
+        <span class="puse" title="Мероприятий в расписании"><%= @usage[p.id] || 0 %></span>
+        <%= link_to edit_program_path(p), class: "icon-btn icon-btn-sm", title: "Редактировать", data: { turbo_frame: "modal" } do %><%= icon("pen") %><% end %>
+        <% u = @usage[p.id] || 0 %>
+        <%= button_to program_path(p), method: :delete, class: "icon-btn icon-btn-sm icon-btn-danger", title: "Удалить",
+              form: { data: { turbo_confirm: u.positive? ? "«#{p.name}» используется в расписании: #{u} #{ru_plural(u, %w[мероприятие мероприятия мероприятий])}. Они будут удалены вместе с ней." : "Удалить программу «#{p.name}»?" } } do %><%= icon("trash") %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

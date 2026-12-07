@@ -1,0 +1,21 @@
+ru:
+  activerecord:
+    models:
+      program: Программа
+      event: Мероприятие
+    attributes:
+      program:
+        name: Название
+        category: Категория
+        age_rating: Возраст
+        duration_minutes: Длительность
+        price: Цена
+        location: Площадка
+        description: Описание
+      event:
+        program: Программа
+        date: Дата
+        start_time: Начало
+        duration_minutes: Длительность
+        price: Стоимость
+        location: Площадка

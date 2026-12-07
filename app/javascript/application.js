@@ -10,3 +10,7 @@ Turbo.setConfirmMethod((message) => new Promise((resolve) => {
   dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close("cancel"))
   dialog.querySelector("[data-ok]").addEventListener("click", () => dialog.close("ok"))
 }))
+Turbo.StreamActions.navigate = function () {
+  const url = this.getAttribute("target")
+  if (url) Turbo.visit(url)
+}

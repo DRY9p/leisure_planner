@@ -17,7 +17,10 @@ class ProgramsController < ApplicationController
   def create
     @program = Program.new(program_params)
     if @program.save
-      redirect_to programs_path, notice: "Программа создана"
+      respond_to do |format|
+        format.turbo_stream { render_saved("Программа создана", programs_path) }
+        format.html { redirect_to programs_path, notice: "Программа создана" }
+      end
     else
       render :new, status: :unprocessable_entity
     end
@@ -25,7 +28,10 @@ class ProgramsController < ApplicationController
 
   def update
     if @program.update(program_params)
-      redirect_to programs_path, notice: "Программа обновлена — изменения применены ко всем мероприятиям"
+      respond_to do |format|
+        format.turbo_stream { render_saved("Программа обновлена — изменения применены ко всем мероприятиям", programs_path) }
+        format.html { redirect_to programs_path, notice: "Программа обновлена" }
+      end
     else
       render :edit, status: :unprocessable_entity
     end
@@ -34,7 +40,7 @@ class ProgramsController < ApplicationController
   def destroy
     @program.destroy   # dependent: :destroy удалит мероприятия (как в оригинале)
     respond_to do |format|
-      format.turbo_stream { flash.now[:notice] = "Программа удалена" }
+      format.turbo_stream { render_saved("Программа удалена", programs_path) }
       format.html { redirect_to programs_path, notice: "Программа удалена" }
     end
   end

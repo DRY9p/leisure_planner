@@ -17,7 +17,10 @@ class EventsController < ApplicationController
   def create
     @event = Event.new(event_params)
     if @event.save
-      redirect_to root_path(date: @event.date), notice: create_notice
+      respond_to do |format|
+        format.turbo_stream { render_saved(create_notice, root_path(date: @event.date)) }
+        format.html { redirect_to root_path(date: @event.date), notice: create_notice }
+      end
     else
       render :new, status: :unprocessable_entity
     end
@@ -25,7 +28,10 @@ class EventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to root_path(date: @event.date), notice: create_notice("Изменения сохранены")
+      respond_to do |format|
+        format.turbo_stream { render_saved(create_notice("Изменения сохранены"), root_path(date: @event.date)) }
+        format.html { redirect_to root_path(date: @event.date), notice: create_notice("Изменения сохранены") }
+      end
     else
       render :edit, status: :unprocessable_entity
     end
@@ -35,8 +41,8 @@ class EventsController < ApplicationController
     name = @event.program.name
     @event.destroy
     respond_to do |format|
-      format.turbo_stream { flash.now[:notice] = "Мероприятие «#{name}» удалено" }
-      format.html { redirect_to root_path, notice: "Мероприятие удалено" }
+      format.turbo_stream { render_saved(create_notice("Мероприятие \"#{name}\" удалено"), root_path(date: @event.date)) }
+      format.html { redirect_to root_path(date: @event.date), notice: "Мероприятие удалено" }
     end
   end
 

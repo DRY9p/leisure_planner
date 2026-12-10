@@ -1,0 +1,51 @@
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="modal" data-controller="modal" data-action="click->modal#backdrop close->modal#cleanup" aria-labelledby="export-title">
+    <div class="mhead">
+      <span class="mbadge"><%= icon("download") %></span>
+      <div class="flex-1 min-w-0">
+        <h2 class="mtitle" id="export-title">Экспорт расписания в XLSX</h2>
+        <p class="msub">Файл формируется из базы данных за выбранный период</p>
+      </div>
+      <button type="button" class="icon-btn border-transparent bg-transparent" data-action="modal#close" aria-label="Закрыть"><%= icon("x") %></button>
+    </div>
+
+    <%= form_with url: admin_schedule_export_download_path, method: :get,
+          data: { turbo: false, controller: "period-presets", action: "submit->modal#closeSoon" } do |f| %>
+      <div class="mbody">
+        <div class="field">
+          <span class="label">Быстрый выбор</span>
+          <div class="flex gap-2 flex-wrap">
+            <% {
+                 "Текущий месяц"    => Date.current.beginning_of_month..Date.current.end_of_month,
+                 "Следующий месяц"  => Date.current.next_month.beginning_of_month..Date.current.next_month.end_of_month,
+                 "Ближайшие 30 дней" => Date.current..(Date.current + 29)
+               }.each do |label, range| %>
+              <button type="button" class="btn-ghost btn-tiny" data-action="period-presets#set"
+                      data-period-presets-from-param="<%= range.begin.iso8601 %>"
+                      data-period-presets-to-param="<%= range.end.iso8601 %>"><%= label %></button>
+            <% end %>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field"><%= f.label :date_from, "С даты", class: "label" %>
+            <%= f.date_field :date_from, value: @from, required: true, class: "input", data: { period_presets_target: "from" } %></div>
+          <div class="field"><%= f.label :date_to, "По дату", class: "label" %>
+            <%= f.date_field :date_to, value: @to, required: true, class: "input", data: { period_presets_target: "to" } %></div>
+        </div>
+        <div class="field">
+          <%= f.label :category, "Категория", class: "label" %>
+          <%= f.select :category, [["Все категории", ""]] + Program::CATEGORIES.map { |k, m| [m[:label], k] }, {}, class: "input" %>
+        </div>
+        <div class="field flex flex-col gap-2">
+          <label class="swrow"><%= check_box_tag :include_cancelled, "1", true, class: "switch" %><span>Включать отменённые (выделяются в файле)</span></label>
+          <label class="swrow"><%= check_box_tag :per_month, "1", false, class: "switch" %><span>Отдельный лист на каждый месяц</span></label>
+        </div>
+        <div class="note-mint"><%= icon("alert") %><span>Максимальный период — 366 дней. Лист «Сводка» добавляется автоматически.</span></div>
+      </div>
+      <div class="mfoot">
+        <button type="button" class="btn-ghost" data-action="modal#close">Отмена</button>
+        <%= f.button class: "btn-primary" do %><%= icon("download") %>Скачать .xlsx<% end %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %>

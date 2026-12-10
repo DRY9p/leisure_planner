@@ -21,4 +21,8 @@ export default class extends Controller {
   cleanup() {
     this.element.closest("turbo-frame")?.replaceChildren()
   }
+
+  closeSoon() { 
+    setTimeout(() => this.close(), 0) 
+  } // даём нативной отправке формы стартовать
 }

@@ -150,6 +150,8 @@
   .b1 { @apply w-[64vw] h-[64vw] min-w-[520px] min-h-[520px] -top-[24vw] -left-[18vw]; background: radial-gradient(closest-side,#bbf7d4,transparent 72%); animation: floatA 38s ease-in-out infinite alternate; }
   .b2 { @apply w-[56vw] h-[56vw] min-w-[460px] min-h-[460px] -top-[10vw] -right-[20vw]; background: radial-gradient(closest-side,#99f6e4,transparent 72%); animation: floatB 46s ease-in-out -12s infinite alternate; }
   .b3 { @apply w-[70vw] h-[70vw] min-w-[560px] min-h-[560px] -bottom-[34vw] left-[12vw] opacity-40; background: radial-gradient(closest-side,#dcfce9,#ccfbf1 45%,transparent 74%); animation: floatC 54s ease-in-out -25s infinite alternate; }
+  .strip-btn { @apply inline-flex items-center gap-1.5 h-[30px] px-3 shrink-0 rounded-lg bg-white/10 border border-white/20 text-white text-xs font-bold transition hover:bg-white/20; }
+  .strip-btn .ic { @apply w-3.5 h-3.5; }
 }
 
 @keyframes floatA { to { transform: translate3d(7vw,5vh,0) scale(1.12); } }

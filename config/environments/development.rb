@@ -4,8 +4,7 @@ Rails.application.configure do
    config.action_dispatch.default_headers.delete("X-Frame-Options")
    # config.action_dispatch.default_headers.delete("Content-Security-Policy")
    config.assume_ssl = true
-   config.hosts << /.*\.trycloudflare\.com/
-   config.hosts << "desktop-0np9pr6.taila48fed.ts.net"
+   config.hosts << /.*\.ts\.net/
    config.web_console.permissions = %w[ 127.0.0.0/8 ::1 ]
   # Settings specified here will take precedence over those in config/application.rb.
 
